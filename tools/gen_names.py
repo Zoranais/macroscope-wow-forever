@@ -43,8 +43,10 @@ def lua_str(s):
 def main():
     categories = {r["ID"]: r["CategoryID"] for r in table("SkillLine")}
     spells = {r["Spell"] for r in table("SkillLineAbility") if categories.get(r["SkillLine"]) in SKILL_CATEGORIES}
+    # /use-able items: an on-use effect, or openable (Flags_0 bit 0x4: junkboxes, lockboxes, clams, bags of loot)
     on_use = {r["ID"] for r in table("ItemEffect") if r["TriggerType"] == "0"}
     items = {r["ItemID"] for r in table("ItemXItemEffect") if r["ItemEffectID"] in on_use}
+    items |= {r["ID"] for r in table("ItemSparse", "enUS") if int(r["Flags_0"]) & 0x4}
 
     # Rank numbers come from enUS subtext ("Rank 3"); the number is the same in every language.
     ranks = {}
