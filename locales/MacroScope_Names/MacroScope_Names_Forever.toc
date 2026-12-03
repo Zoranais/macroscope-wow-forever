@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: MacroScope Names
+## Notes: Spell and item names in every language, for reading pasted macros. Loaded on demand.
+## LoadOnDemand: 1
+## Dependencies: MacroScope
+
+ranks.lua
+enUS.lua
+deDE.lua
+esES.lua
+esMX.lua
+frFR.lua
+itIT.lua
+koKR.lua
+ptBR.lua
+ruRU.lua
+zhCN.lua
+zhTW.lua

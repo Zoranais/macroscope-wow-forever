@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: MacroScope
+## Notes: Macro editor: drag spells and items, macros stay in your client's language and auto-upgrade ranks.
+## Version: @project-version@
+## SavedVariables: MacroScopeDB
+
+src\core\macro.lua
+src\core\syntax.lua
+src\core\editor.lua
+src\core\names.lua
+src\wow\api.lua
+src\ui\locale.lua
+src\ui\window.lua
