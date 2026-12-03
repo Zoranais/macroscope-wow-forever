@@ -6,7 +6,8 @@ read_globals = {
     "GameTooltip_Hide", "GetCursorInfo", "ClearCursor", "GetMacroIndexByName", "GetMacroBody", "CreateMacro",
     "EditMacro", "InCombatLockdown", "GetLocale", "ChatFontNormal", "UIErrorsFrame",
     "ButtonFrameTemplate_HidePortrait", "GetNumMacros", "GetMacroInfo", "C_AddOns", "LoadAddOn",
-    "C_SpellBook", "IsPlayerSpell", "IsAltKeyDown", "GetTime", "GetCursorPosition", "C_Timer", "tinsert", "strtrim",
+    "C_SpellBook", "IsPlayerSpell", "IsAltKeyDown", "GetTime", "GetCursorPosition", "C_Timer", "PickupMacro",
+    "ShowMacroFrame", "MacroFrame", "ShowUIPanel", "HideUIPanel", "MacroNewButton", "tinsert", "strtrim",
 }
 files["tests"] = { std = "+busted" }
 exclude_files = { "tools", "locales" }

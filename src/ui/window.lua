@@ -83,6 +83,13 @@ emptyList:SetText(L.noGameMacros)
 local rows = {}
 local selectMacro, showTab, importMacro
 
+-- Picks up the game macro behind a list entry (ours: by its game name) for dropping on an action bar.
+local function pickupMacro(name, isGameName)
+    local m = not isGameName and Macro.get(db, name)
+    local wowName = isGameName and name or (m and m.wowName)
+    if not Api.pickupMacro(wowName) then UIErrorsFrame:AddMessage(L.saveFirst, 1, 0.1, 0.1) end
+end
+
 local function getRow(i)
     if rows[i] then return rows[i] end
     local r = CreateFrame("Button", nil, sidebar)
@@ -111,18 +118,22 @@ local function getRow(i)
     r:SetScript("OnClick", function(self)
         if self.game then importMacro(self.game) else selectMacro(self.name) end
     end)
+    r:RegisterForDrag("LeftButton")
+    r:SetScript("OnDragStart", function(self)
+        if self.game then pickupMacro(self.game.name, true) else pickupMacro(self.name) end
+    end)
     r:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         if self.game then
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetText(self.game.name, 1, 1, 1)
             GameTooltip:AddLine(self.game.body, 0.8, 0.8, 0.8)
             GameTooltip:AddLine(self.tracked and L.alreadyTracked or L.clickImport, 1, 0.82, 0, true)
-            GameTooltip:Show()
-        elseif self.dirty:IsShown() then
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(L.unsaved, 1, 0.82, 0)
-            GameTooltip:Show()
+        else
+            GameTooltip:SetText(self.name, 1, 1, 1)
+            if self.dirty:IsShown() then GameTooltip:AddLine(L.unsaved, 1, 0.82, 0) end
         end
+        GameTooltip:AddLine(L.dragTip, 0.6, 0.8, 1, true)
+        GameTooltip:Show()
     end)
     r:SetScript("OnLeave", GameTooltip_Hide)
     rows[i] = r
@@ -180,9 +191,28 @@ end
 
 ---------------------------------------------------------------- header + modifier toolbar
 
+-- The current macro's icon: drag it onto an action bar.
+local macroIcon = CreateFrame("Button", nil, f)
+macroIcon:SetSize(36, 36)
+macroIcon:SetPoint("TOPLEFT", LEFT, -30)
+macroIcon.icon = macroIcon:CreateTexture(nil, "ARTWORK")
+macroIcon.icon:SetAllPoints()
+macroIcon:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+macroIcon:RegisterForDrag("LeftButton")
+macroIcon:SetScript("OnDragStart", function() pickupMacro(macro.name) end)
+tooltip(macroIcon, L.dragTip, L.dragIconTip)
+
 local nameLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-nameLabel:SetPoint("TOPLEFT", LEFT, -40)
+nameLabel:SetPoint("LEFT", macroIcon, "RIGHT", 14, 0)
 nameLabel:SetText(L.name)
+
+local macroPanel = button(f, L.macroPanel)
+macroPanel:SetPoint("TOPRIGHT", -12, -34)
+tooltip(macroPanel, L.macroPanel, L.macroPanelTip)
+macroPanel:SetScript("OnClick", function()
+    f:Hide()
+    Api.showMacroFrame()
+end)
 
 local nameBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
 nameBox:SetSize(240, BUTTON_H)
@@ -310,6 +340,9 @@ local function updateStatus()
     status:SetTextColor(r, g, bl)
     save:SetEnabled(text ~= nil and string.find(macro.source, "%S") ~= nil)
     hint:SetShown(not string.find(macro.source, "%S"))
+    local kind, id = Macro.firstRef(macro.source)
+    macroIcon.icon:SetTexture(kind and Api.icon(kind, id) or 134400)
+    macroIcon.icon:SetDesaturated(not macro.wowName) -- not in the game yet: nothing to drag
     refreshSidebar()
 end
 
@@ -566,6 +599,38 @@ local function resync()
     if n > 0 then print("|cff00ccffMacroScope:|r " .. L.resynced:format(n)) end
 end
 
+-- Opens the window. gameName: a macro selected in the standard macro window, opened (imported if needed).
+local function openWindow(gameName)
+    local game
+    for _, g in ipairs(gameName and Api.gameMacros() or {}) do
+        if g.name == gameName then game = g end
+    end
+    f:Show()
+    if game then return importMacro(game) end
+    local name = db.last and Macro.get(db, db.last) and db.last or Macro.names(db)[1]
+    if not name then
+        name = Macro.freeName(db, L.macroBase)
+        Macro.save(db, Macro.new(name))
+    end
+    selectMacro(name)
+end
+
+-- A "MacroScope" button in the standard macro window (Blizzard_MacroUI loads on demand).
+local hooked
+local function hookMacroFrame()
+    if not MacroFrame or hooked then return end
+    hooked = true
+    local b = button(MacroFrame, "MacroScope")
+    b:SetHeight(22)
+    if MacroNewButton then b:SetPoint("RIGHT", MacroNewButton, "LEFT", -6, 0) else b:SetPoint("TOPRIGHT", -40, -28) end
+    tooltip(b, "MacroScope", L.openFromPanelTip)
+    b:SetScript("OnClick", function()
+        local name = Api.selectedGameMacro()
+        HideUIPanel(MacroFrame)
+        openWindow(name)
+    end)
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
 events:RegisterEvent("PLAYER_LOGIN")
@@ -576,7 +641,10 @@ events:SetScript("OnEvent", function(_, event, arg)
         MacroScopeDB = MacroScopeDB or {}
         db = MacroScopeDB
         for _, m in pairs(db.macros or {}) do m.source = m.source or "" end -- the first draft had no source
+    elseif event == "ADDON_LOADED" and arg == "Blizzard_MacroUI" then
+        hookMacroFrame()
     elseif event == "PLAYER_LOGIN" then
+        hookMacroFrame() -- in case the macro window loaded before us
         resync()
     elseif not (f:IsShown() and macro) then
         return
@@ -590,12 +658,5 @@ end)
 SLASH_MACROSCOPE1 = "/macroscope"
 SLASH_MACROSCOPE2 = "/ms"
 SlashCmdList.MACROSCOPE = function()
-    if f:IsShown() then f:Hide() return end
-    local name = db.last and Macro.get(db, db.last) and db.last or Macro.names(db)[1]
-    if not name then
-        name = Macro.freeName(db, L.macroBase)
-        Macro.save(db, Macro.new(name))
-    end
-    f:Show()
-    selectMacro(name)
+    if f:IsShown() then f:Hide() else openWindow() end
 end

@@ -110,6 +110,29 @@ function Api.gameMacros()
     return list
 end
 
+-- Puts the game macro on the cursor so it can be dropped on an action bar. False if it does not exist yet.
+function Api.pickupMacro(name)
+    local index = name and GetMacroIndexByName(name) or 0
+    if index == 0 then return false end
+    PickupMacro(index)
+    return true
+end
+
+-- The standard macro window (Blizzard_MacroUI, load-on-demand).
+function Api.showMacroFrame()
+    if ShowMacroFrame then return ShowMacroFrame() end
+    local load = (C_AddOns and C_AddOns.LoadAddOn) or LoadAddOn
+    if load then load("Blizzard_MacroUI") end
+    if MacroFrame then ShowUIPanel(MacroFrame) end
+end
+
+-- Name of the macro selected in the standard macro window, if any.
+function Api.selectedGameMacro()
+    local index = MacroFrame and MacroFrame.GetSelectedIndex and MacroFrame:GetSelectedIndex()
+    if index and MacroFrame.GetMacroDataIndex then index = MacroFrame:GetMacroDataIndex(index) end -- tab offset
+    return index and GetMacroInfo(index) or nil
+end
+
 function Api.macroBody(name)
     local index = GetMacroIndexByName(name)
     return index > 0 and GetMacroBody(index) or nil
