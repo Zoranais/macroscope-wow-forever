@@ -18,12 +18,14 @@ Write macros in a real editor, drag spells and items into them, and let the addo
 - **Always the right language and rank.** Saved macros are re-rendered for the client language on login. A bare spell name always casts your highest rank; a lower rank is written only when you lock it on purpose.
 - **Safe writes.** Macros are never written in combat; a save during combat is queued until it ends. The 255-character limit is counted in characters, as the game does.
 - Alt+Up / Alt+Down move lines, like in an IDE.
+- **Works with the standard macro window:** a MacroScope button there opens the selected macro, and macros drag from MacroScope onto action bars.
+- **Minimap button:** left click opens MacroScope, right click the standard macro window. `/ms minimap` hides it.
 
 ## Install
 
 Copy both folders into `World of Warcraft\_forever_\Interface\AddOns\`:
 
-- `MacroScope` — the addon: `MacroScope_Forever.toc` and `src/`
+- `MacroScope` — the addon: `MacroScope_Forever.toc`, `src/` and `media/`
 - `MacroScope_Names` — the name dictionary from `locales/MacroScope_Names/`, loaded only when a name in another language needs it
 
 Then `/reload` and open the editor with `/ms` (or `/macroscope`).

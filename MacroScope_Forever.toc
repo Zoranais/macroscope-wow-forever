@@ -2,6 +2,7 @@
 ## Title: MacroScope
 ## Notes: Macro editor: drag spells and items, macros stay in your client's language and auto-upgrade ranks.
 ## Version: @project-version@
+## IconTexture: Interface\AddOns\MacroScope\media\icon
 ## SavedVariables: MacroScopeDB
 
 src\core\macro.lua
@@ -11,3 +12,4 @@ src\core\names.lua
 src\wow\api.lua
 src\ui\locale.lua
 src\ui\window.lua
+src\ui\minimap.lua

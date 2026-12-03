@@ -657,6 +657,7 @@ end)
 
 SLASH_MACROSCOPE1 = "/macroscope"
 SLASH_MACROSCOPE2 = "/ms"
-SlashCmdList.MACROSCOPE = function()
+SlashCmdList.MACROSCOPE = function(msg)
+    if strtrim(msg or "") == "minimap" then return ns.Minimap.toggle() end
     if f:IsShown() then f:Hide() else openWindow() end
 end

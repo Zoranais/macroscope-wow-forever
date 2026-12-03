@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- MacroScope icon: a brass microscope inside a targeting reticle. Source for media/icon.tga. -->
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="0.55" stop-color="#e0a83a"/>
+      <stop offset="1" stop-color="#a8701c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- reticle: dark under-stroke for contrast on any background, teal on top -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#06201e" stroke-width="7">
+      <circle cx="32" cy="32" r="23"/>
+      <path d="M32 3v10M32 51v10M3 32h10M51 32h10"/>
+    </g>
+    <g stroke="#4fd1c5" stroke-width="3.5">
+      <circle cx="32" cy="32" r="23"/>
+      <path d="M32 3v10M32 51v10M3 32h10M51 32h10"/>
+    </g>
+  </g>
+
+  <!-- microscope -->
+  <g fill="url(#brass)" stroke="#2a1606" stroke-width="2" stroke-linejoin="round">
+    <!-- arm: from the base, curving up behind the tube -->
+    <path d="M38 48 V41 C45 38 46 27 37 18 L33.5 21.5 C39.5 28 39 34 33.5 37.5 V48 Z"/>
+    <!-- base -->
+    <rect x="19" y="47" width="27" height="7" rx="2.5"/>
+    <!-- stage -->
+    <rect x="23" y="38.5" width="17" height="4" rx="1.2"/>
+    <!-- body tube, tilted, objective pointing at the reticle centre -->
+    <g transform="rotate(-28 32 26)">
+      <rect x="27.5" y="11" width="9" height="20" rx="1.8"/>
+      <!-- eyepiece -->
+      <rect x="26" y="7" width="12" height="5.5" rx="1.6"/>
+      <!-- objective -->
+      <rect x="29.5" y="30" width="5" height="5" rx="1"/>
+    </g>
+  </g>
+
+  <!-- lens glint -->
+  <circle cx="32" cy="32" r="1.8" fill="#bffaf3"/>
+</svg>
